@@ -3,7 +3,12 @@ guid: b5674d27bcd28677e884fcc1d99d9ae0
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Box_Cardboard
+    second: {fileID: 2100000, guid: cb07d87e40ce21e0fb8229d6e459597d, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

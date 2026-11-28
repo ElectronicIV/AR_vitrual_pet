@@ -3,7 +3,12 @@ guid: 11b4a9642708bcf14b3adad46f9b351e
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Halo_Gold
+    second: {fileID: 2100000, guid: 3ee9785fd2a64b9998123bf17b15db96, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

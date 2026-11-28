@@ -3,7 +3,57 @@ guid: e19a9ed289377bb0499f8407173f1f6f
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_HAIR
+    second: {fileID: 2100000, guid: cc21133915574a4b3959d544d38a5833, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_Material
+    second: {fileID: 2100000, guid: 74fab4d30faae045596331cd61253688, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_PLUSH
+    second: {fileID: 2100000, guid: 72e42ab5f5b335951ab5c944e02f433b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_RED
+    second: {fileID: 2100000, guid: fd140f78141ba71a38fcd007eeea2511, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_ass
+    second: {fileID: 2100000, guid: ae0c75dd3ebd76ebb9826e66f956a03c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_body
+    second: {fileID: 2100000, guid: 8c9eac3477ce0c7a08ed640969d81830, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_cloth
+    second: {fileID: 2100000, guid: 796ef9a401354103a8778495aa5bf2c0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_kasane_teto_0401
+    second: {fileID: 2100000, guid: 98eac2e37534240a794f870290b6960d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_pocket
+    second: {fileID: 2100000, guid: 2836e5952df9db848800c62cccdc802d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teto_smile
+    second: {fileID: 2100000, guid: b5192622da95cb4219dae0c6eb36d0ef, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

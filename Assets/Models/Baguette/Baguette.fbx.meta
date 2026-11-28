@@ -3,7 +3,12 @@ guid: cb0ea831fa1ea8957b3ee8a66e281754
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Baguette_breadcumb_023_BaquetteBread_MAT_001_0
+    second: {fileID: 2100000, guid: 0b01459fca00a632e9db72ef07e7779b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

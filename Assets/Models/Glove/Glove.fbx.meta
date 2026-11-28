@@ -3,7 +3,12 @@ guid: cd4da35cd671de320a5d1726150ea1e6
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Glove_Glove1Mtl
+    second: {fileID: 2100000, guid: c5aa3979f636ab6df842f26255dba799, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

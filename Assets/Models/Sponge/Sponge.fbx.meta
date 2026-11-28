@@ -3,7 +3,12 @@ guid: fd9d5ad837eecb75dbefd74b6d8ffa99
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sponge_Sponge_0
+    second: {fileID: 2100000, guid: 178dbfc6ed26165a8b4c5461f552ca24, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

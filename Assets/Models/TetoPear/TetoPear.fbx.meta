@@ -3,7 +3,12 @@ guid: d716168b9a05a353086a0510c828c4f9
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TetoPear_tetopear
+    second: {fileID: 2100000, guid: 4a63da805848360c09405581f1b16bb4, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
