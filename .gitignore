@@ -117,3 +117,6 @@ InitTestScene*.unity*
 
 # Raw asset downloads: local only, processed into Assets by Tools/
 /SourceAssets/
+
+# Local player builds
+/Builds/
