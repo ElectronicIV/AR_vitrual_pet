@@ -23,6 +23,7 @@ Keep this section updated: when the user states a new authorization or preferenc
 ### Unity Editor
 
 - Stopping a running Play session is OK, without asking.
+- Build the Android APK to `Builds/TetoPet.apk`, but don't install it: the user installs it on the phone with `adb install`.
 - Photos must not persist between Play sessions in the Editor.
 
 ### Choosing a solution
