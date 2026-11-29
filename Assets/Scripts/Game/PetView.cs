@@ -42,7 +42,11 @@ namespace TetoPet.Game
         [SerializeField] float turnSpeed = 2.5f;
         [SerializeField] float headTurnSpeed = 7f;
         [Tooltip("Tilting the head back to look up at a phone held above her, in degrees.")]
-        [SerializeField] float maxLookUp = 20f;
+        [SerializeField] float maxLookUp = 35f;
+        [Tooltip("Share of the phone's elevation the head follows.")]
+        [SerializeField] float lookUpShare = 0.7f;
+        [Tooltip("Leaning the body back to look up, in degrees.")]
+        [SerializeField] float maxLeanBack = 10f;
         [Tooltip("Head tilt to the side while looking at the phone, in degrees: curious.")]
         [SerializeField] float curiousTilt = 6f;
 
@@ -60,7 +64,7 @@ namespace TetoPet.Game
         float hopStart = -10f;
         int hopsLeft;
         float shakeStart = -10f;
-        float yaw, headYaw, headPitch, headTilt, slump;
+        float yaw, headYaw, headPitch, headTilt, slump, lean;
         Quaternion headRest;
         PetMood shownMood = (PetMood)(-1);
 
@@ -181,7 +185,8 @@ namespace TetoPet.Game
             float kHead = 1f - Mathf.Exp(-headTurnSpeed * dt);
             yaw = Mathf.Lerp(yaw, Mathf.Clamp(toPhone * 0.5f, -maxTurn, maxTurn), k);
             headYaw = Mathf.Lerp(headYaw, Mathf.Clamp(Mathf.DeltaAngle(yaw, toPhone), -maxHeadTurn, maxHeadTurn), kHead);
-            headPitch = Mathf.Lerp(headPitch, Mathf.Clamp(elevation * 0.5f, 0f, maxLookUp), kHead);
+            headPitch = Mathf.Lerp(headPitch, Mathf.Clamp(elevation * lookUpShare, 0f, maxLookUp), kHead);
+            lean = Mathf.Lerp(lean, Mathf.Clamp(elevation * 0.2f, 0f, maxLeanBack), k);
             headTilt = Mathf.Lerp(headTilt, watching ? curiousTilt * Mathf.Clamp(headYaw / maxHeadTurn, -1f, 1f) : 0f, kHead);
             slump = Mathf.Lerp(slump, asleep ? sleepSlump : 0f, k * 0.5f);
 
@@ -189,7 +194,7 @@ namespace TetoPet.Game
             float shake = shakeT < 1f ? Mathf.Sin(shakeT * 30f) * 20f * (1f - shakeT) : 0f;
 
             model.localPosition = new Vector3(0f, height, 0f);
-            model.localRotation = Quaternion.Euler(slump, yaw, 0f);
+            model.localRotation = Quaternion.Euler(slump - lean, yaw, 0f);
             head.localRotation = headRest * Quaternion.Euler(-headPitch, headYaw + shake, -headTilt);
 
             // Contact shadow: smaller and lighter as she leaves the rug

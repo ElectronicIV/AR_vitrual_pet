@@ -908,6 +908,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Model
       objectReference: {fileID: 0}
+    - target: {fileID: 7876023681238672744, guid: e19a9ed289377bb0499f8407173f1f6f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7876023681238672744, guid: e19a9ed289377bb0499f8407173f1f6f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1093,7 +1101,9 @@ MonoBehaviour:
   maxHeadTurn: 35
   turnSpeed: 4
   headTurnSpeed: 7
-  maxLookUp: 12
+  maxLookUp: 35
+  lookUpShare: 0.7
+  maxLeanBack: 10
   curiousTilt: 6
   sleepSlump: 12
 --- !u!114 &2079387729
