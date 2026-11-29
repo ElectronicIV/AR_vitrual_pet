@@ -1,3 +1,4 @@
+using System;
 using TetoPet.Simulation;
 using UnityEngine;
 
@@ -5,9 +6,11 @@ namespace TetoPet.Game
 {
     /// <summary>
     /// Shows the simulation on the plush, which has no skeleton: everything is procedural.
-    /// Breathing (squash and stretch), hops, a head shake, turning toward the phone, and the face's expressions.
+    /// Breathing (squash and stretch), hops, a head shake, looking at the phone (or the glove), expressions,
+    /// hopping to a spot on the rug (her bed when asleep, the pear when fetching), lying in bed, the death pose
+    /// with its halo, and a dirt tint when she is dirty.
     /// The model's origin is at its feet, so scaling keeps her on the rug; the head is a separate child with its
-    /// pivot at the neck. A soft contact shadow stays on the rug and fades as she hops.
+    /// pivot at the neck. Positions are in the habitat's local space.
     /// Reads the simulation only; never changes it.
     /// </summary>
     public class PetView : MonoBehaviour
@@ -19,6 +22,10 @@ namespace TetoPet.Game
         [Tooltip("The head (child of the model, pivot at the neck).")]
         [SerializeField] Transform head;
         [SerializeField] Renderer contactShadow;
+        [Tooltip("Floats above her head once she is dead.")]
+        [SerializeField] Transform halo;
+        [Tooltip("Where she lies in bed: forward points to the pillow.")]
+        [SerializeField] Transform bedSpot;
 
         [Header("Breathing")]
         [SerializeField] float breathPeriod = 3f;
@@ -30,9 +37,11 @@ namespace TetoPet.Game
         [SerializeField] float stiffness = 220f;
         [SerializeField] float damping = 9f;
 
-        [Header("Hop")]
+        [Header("Hops")]
         [SerializeField] float hopHeight = 0.03f;
         [SerializeField] float hopDuration = 0.35f;
+        [Tooltip("Longest distance covered by one hop when moving, before the habitat's scale.")]
+        [SerializeField] float hopStep = 0.06f;
 
         [Header("Gaze")]
         [Tooltip("How far her body turns from its resting direction toward the phone, in degrees.")]
@@ -50,49 +59,121 @@ namespace TetoPet.Game
         [Tooltip("Head tilt to the side while looking at the phone, in degrees: curious.")]
         [SerializeField] float curiousTilt = 6f;
 
-        [Header("Sleep")]
-        [SerializeField] float sleepSlump = 12f;
+        [Header("Poses")]
+        [SerializeField] float poseSpeed = 4f;
+        [Tooltip("Lift of the body while lying on her side (dead), before the habitat's scale.")]
+        [SerializeField] float sideLift = 0.05f;
+        [Tooltip("Lift of the body while lying on her back (in bed), before the habitat's scale.")]
+        [SerializeField] float backLift = 0.03f;
+
+        [Header("Dirt")]
+        [SerializeField] Color dirtTint = new Color(0.72f, 0.62f, 0.5f);
+        [Tooltip("Cleanliness under which the dirt starts to show.")]
+        [SerializeField] float dirtStartsAt = 60f;
 
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly Quaternion LyingOnBack = Quaternion.LookRotation(Vector3.up, Vector3.forward);
+        static readonly Quaternion LyingOnSide = Quaternion.Euler(0f, 0f, 90f);
+
+        /// <summary>Something to look at instead of the phone (the glove), while it is active.</summary>
+        public Transform LookTarget { get; set; }
+
+        public bool IsMoving { get; private set; }
+        public bool IsInBed { get; private set; }
+        public Vector3 HomePosition => homePosition;
 
         Camera arCamera;
-        MaterialPropertyBlock shadowBlock;
+        MaterialPropertyBlock block;
         Color shadowColor;
         Vector3 shadowScale;
+        Renderer[] plushRenderers;
+        Color[][] plushColors;
+        float shownDirt = -1f;
+
+        Vector3 homePosition;
+        Quaternion homeRotation;
 
         float squash, squashVelocity;
         float hopStart = -10f;
         int hopsLeft;
         float shakeStart = -10f;
-        float yaw, headYaw, headPitch, headTilt, slump, lean;
-        Quaternion headRest;
+        float yaw, headYaw, headPitch, headTilt, lean;
+        Quaternion headRest, pose = Quaternion.identity;
+        float poseLift;
         PetMood shownMood = (PetMood)(-1);
+
+        Vector3 moveFrom, moveTo;
+        float moveStart;
+        int moveHops;
+        Action arrived;
+        float height;
 
         void Awake()
         {
             arCamera = Camera.main;
+            block = new MaterialPropertyBlock();
             headRest = head.localRotation;
-            shadowBlock = new MaterialPropertyBlock();
+            homePosition = transform.localPosition;
+            homeRotation = transform.localRotation;
             shadowColor = contactShadow.sharedMaterial.GetColor(BaseColor);
             shadowScale = contactShadow.transform.localScale;
+            plushRenderers = model.GetComponentsInChildren<Renderer>();
+            plushColors = new Color[plushRenderers.Length][];
+            for (int r = 0; r < plushRenderers.Length; r++)
+            {
+                var mats = plushRenderers[r].sharedMaterials;
+                plushColors[r] = new Color[mats.Length];
+                for (int m = 0; m < mats.Length; m++)
+                    plushColors[r][m] = mats[m] != null && mats[m].HasProperty(BaseColor) ? mats[m].GetColor(BaseColor) : Color.white;
+            }
+            halo.gameObject.SetActive(false);
         }
 
-        void OnEnable() => controller.PetEventRaised += OnPetEvent;
+        void OnEnable()
+        {
+            controller.PetEventRaised += OnPetEvent;
+            controller.PetReplaced += ResetView;
+        }
 
-        void OnDisable() => controller.PetEventRaised -= OnPetEvent;
+        void OnDisable()
+        {
+            controller.PetEventRaised -= OnPetEvent;
+            controller.PetReplaced -= ResetView;
+        }
 
         PetSimulation Sim => controller.Sim;
+
+        /// <summary>Hides or shows the plush (hidden in the box before birth).</summary>
+        public void SetVisible(bool visible)
+        {
+            model.gameObject.SetActive(visible);
+            contactShadow.gameObject.SetActive(visible);
+        }
+
+        /// <summary>Back home, standing, no halo: for a new pet.</summary>
+        public void ResetView()
+        {
+            IsMoving = false;
+            IsInBed = false;
+            arrived = null;
+            transform.SetLocalPositionAndRotation(homePosition, homeRotation);
+            pose = Quaternion.identity;
+            poseLift = 0f;
+            halo.gameObject.SetActive(false);
+            shownMood = (PetMood)(-1);
+            face.StopReaction();
+        }
 
         void OnPetEvent(PetEvent e)
         {
             switch (e)
             {
                 case PetEvent.Born:
-                    face.React(EyeShape.Love, MouthShape.Open, 2f);
-                    Hop(2);
+                    face.React(EyeShape.Love, MouthShape.Open, 2.5f);
+                    Hop(3);
                     break;
                 case PetEvent.Petted:
-                    face.React(EyeShape.Happy, MouthShape.Cat, 1.5f);
+                    face.React(Sim.IsAsleep ? EyeShape.Closed : EyeShape.Happy, MouthShape.Cat, 1.5f);
                     Squash(-0.12f);
                     break;
                 case PetEvent.Ate:
@@ -109,7 +190,6 @@ namespace TetoPet.Game
                     break;
                 case PetEvent.WokeUp:
                     face.React(EyeShape.Normal, MouthShape.O, 1f);
-                    Hop(1);
                     break;
                 case PetEvent.WokeGrumpy:
                     face.React(EyeShape.Tired, MouthShape.Frown, 2.5f);
@@ -121,11 +201,14 @@ namespace TetoPet.Game
                     break;
                 case PetEvent.Played:
                     face.React(EyeShape.Happy, MouthShape.Open, 1.5f);
-                    Hop(1);
+                    Hop(2);
                     break;
                 case PetEvent.Scrubbed:
                     face.React(EyeShape.Closed, MouthShape.Smile, 1f);
                     Squash(-0.04f);
+                    break;
+                case PetEvent.Died:
+                    face.StopReaction();
                     break;
             }
         }
@@ -134,76 +217,196 @@ namespace TetoPet.Game
 
         public void Hop(int count)
         {
+            if (IsMoving) return;
             hopsLeft = count - 1;
             hopStart = Time.time;
         }
 
         public void Shake() => shakeStart = Time.time;
 
+        /// <summary>Hops to a point on the rug (habitat space), then calls back.</summary>
+        public void MoveTo(Vector3 localTarget, Action onArrived = null)
+        {
+            moveFrom = transform.localPosition;
+            moveTo = localTarget;
+            var flat = moveTo - moveFrom;
+            flat.y = 0f;
+            moveHops = Mathf.Max(1, Mathf.CeilToInt(flat.magnitude / hopStep));
+            moveStart = Time.time;
+            arrived = onArrived;
+            IsMoving = true;
+            IsInBed = false;
+            hopStart = -10f;
+        }
+
+        public void GoHome(Action onArrived = null) => MoveTo(homePosition, onArrived);
+
         void Update()
         {
-            UpdateMood();
+            if (!model.gameObject.activeSelf) return;
             float dt = Time.deltaTime;
+            var stage = Sim.State.stage;
+            bool dead = stage == LifeStage.Dead;
             bool asleep = Sim.IsAlive && Sim.IsAsleep;
-            bool watching = Sim.State.stage != LifeStage.Dead && !asleep;
 
-            // Hops, chained; each landing squashes
-            float hopT = (Time.time - hopStart) / hopDuration;
-            float height = 0f;
-            if (hopT >= 0f && hopT < 1f) height = 4f * hopHeight * hopT * (1f - hopT);
-            else if (hopT >= 1f && hopT < 10f)
+            UpdateMood();
+            UpdateBed(asleep, dead);
+
+            // Hopping in place (reactions) or across the rug
+            height = 0f;
+            if (IsMoving) UpdateMove();
+            else UpdateHopInPlace();
+
+            squashVelocity += (-stiffness * squash - damping * squashVelocity) * dt;
+            squash += squashVelocity * dt;
+            float breath = dead ? 0f : Mathf.Sin(Time.time * 2f * Mathf.PI / (asleep ? sleepBreathPeriod : breathPeriod))
+                                       * (asleep ? sleepBreathAmount : breathAmount);
+            float stretch = Mathf.Clamp(squash + breath, -0.4f, 0.4f);
+            model.localScale = new Vector3(1f - stretch * 0.5f, 1f + stretch, 1f - stretch * 0.5f);
+
+            UpdateGaze(dt, !dead && !asleep && !IsMoving);
+            UpdatePose(dt, dead);
+
+            float shakeT = Time.time - shakeStart;
+            float shake = shakeT < 1f ? Mathf.Sin(shakeT * 30f) * 20f * (1f - shakeT) : 0f;
+            model.localPosition = new Vector3(0f, height + poseLift, 0f);
+            model.localRotation = pose * Quaternion.Euler(-lean, yaw, 0f);
+            head.localRotation = headRest * Quaternion.Euler(-headPitch, headYaw + shake, -headTilt);
+
+            UpdateHalo(dead);
+            UpdateShadow(dead);
+            UpdateDirt();
+        }
+
+        void UpdateHopInPlace()
+        {
+            float t = (Time.time - hopStart) / hopDuration;
+            if (t >= 0f && t < 1f) height = 4f * hopHeight * t * (1f - t);
+            else if (t >= 1f && t < 10f)
             {
                 hopStart = -10f;
                 Squash(-0.1f);
                 if (hopsLeft-- > 0) hopStart = Time.time + 0.05f;
             }
+        }
 
-            // Damped spring toward no squash
-            squashVelocity += (-stiffness * squash - damping * squashVelocity) * dt;
-            squash += squashVelocity * dt;
-
-            float period = asleep ? sleepBreathPeriod : breathPeriod;
-            float amount = asleep ? sleepBreathAmount : breathAmount;
-            float breath = Mathf.Sin(Time.time * 2f * Mathf.PI / period) * amount;
-            float stretch = Mathf.Clamp(squash + breath, -0.4f, 0.4f);
-            model.localScale = new Vector3(1f - stretch * 0.5f, 1f + stretch, 1f - stretch * 0.5f);
-
-            // Look at the phone: the head turns fast, the body follows slowly with half the angle;
-            // asleep or dead, both settle back
-            float toPhone = 0f, elevation = 0f;
-            if (watching && arCamera != null)
+        void UpdateMove()
+        {
+            float total = moveHops * hopDuration;
+            float t = Mathf.Clamp01((Time.time - moveStart) / total);
+            float hop = t * moveHops - Mathf.Floor(t * moveHops);
+            if (t >= 1f) hop = 0f;
+            var p = Vector3.Lerp(moveFrom, moveTo, t);
+            transform.localPosition = p;
+            height = 4f * hopHeight * hop * (1f - hop);
+            var dir = moveTo - moveFrom;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 1e-6f)
+                transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(dir), 1f - Mathf.Exp(-12f * Time.deltaTime));
+            if (t >= 1f)
             {
-                var local = transform.InverseTransformPoint(arCamera.transform.position);
+                IsMoving = false;
+                Squash(-0.1f);
+                var done = arrived;
+                arrived = null;
+                done?.Invoke();
+            }
+        }
+
+        /// <summary>Asleep, she hops into bed and lies down; awake, she gets up and goes home.</summary>
+        void UpdateBed(bool asleep, bool dead)
+        {
+            if (IsMoving || arrived != null) return;
+            if (asleep && !IsInBed && !dead)
+            {
+                MoveTo(bedSpot.localPosition, () => IsInBed = true);
+            }
+            else if ((!asleep || dead) && IsInBed)
+            {
+                IsInBed = false;
+                if (!dead) GoHome();
+            }
+            else if (!IsInBed && !asleep)
+            {
+                // settle back to her resting direction once home
+                transform.localRotation = Quaternion.Slerp(transform.localRotation, homeRotation, 1f - Mathf.Exp(-3f * Time.deltaTime));
+            }
+            if (IsInBed)
+                transform.localRotation = Quaternion.Slerp(transform.localRotation, bedSpot.localRotation, 1f - Mathf.Exp(-8f * Time.deltaTime));
+        }
+
+        void UpdateGaze(float dt, bool watching)
+        {
+            float toTarget = 0f, elevation = 0f;
+            var target = LookTarget != null && LookTarget.gameObject.activeInHierarchy ? LookTarget : arCamera != null ? arCamera.transform : null;
+            if (watching && target != null)
+            {
+                var local = transform.InverseTransformPoint(target.position);
                 var flat = new Vector2(local.x, local.z);
-                if (flat.sqrMagnitude > 1e-4f)
+                if (flat.sqrMagnitude > 1e-6f)
                 {
-                    toPhone = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
-                    elevation = Mathf.Atan2(local.y - head.position.y + transform.position.y, flat.magnitude) * Mathf.Rad2Deg;
+                    toTarget = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+                    float headHeight = transform.InverseTransformPoint(head.position).y;
+                    elevation = Mathf.Atan2(local.y - headHeight, flat.magnitude) * Mathf.Rad2Deg;
                 }
             }
             float k = 1f - Mathf.Exp(-turnSpeed * dt);
             float kHead = 1f - Mathf.Exp(-headTurnSpeed * dt);
-            yaw = Mathf.Lerp(yaw, Mathf.Clamp(toPhone * 0.5f, -maxTurn, maxTurn), k);
-            headYaw = Mathf.Lerp(headYaw, Mathf.Clamp(Mathf.DeltaAngle(yaw, toPhone), -maxHeadTurn, maxHeadTurn), kHead);
+            yaw = Mathf.Lerp(yaw, Mathf.Clamp(toTarget * 0.5f, -maxTurn, maxTurn), k);
+            headYaw = Mathf.Lerp(headYaw, Mathf.Clamp(Mathf.DeltaAngle(yaw, toTarget), -maxHeadTurn, maxHeadTurn), kHead);
             headPitch = Mathf.Lerp(headPitch, Mathf.Clamp(elevation * lookUpShare, 0f, maxLookUp), kHead);
-            lean = Mathf.Lerp(lean, Mathf.Clamp(elevation * 0.2f, 0f, maxLeanBack), k);
             headTilt = Mathf.Lerp(headTilt, watching ? curiousTilt * Mathf.Clamp(headYaw / maxHeadTurn, -1f, 1f) : 0f, kHead);
-            slump = Mathf.Lerp(slump, asleep ? sleepSlump : 0f, k * 0.5f);
+            lean = Mathf.Lerp(lean, Mathf.Clamp(elevation * 0.2f, 0f, maxLeanBack), k);
+        }
 
-            float shakeT = Time.time - shakeStart;
-            float shake = shakeT < 1f ? Mathf.Sin(shakeT * 30f) * 20f * (1f - shakeT) : 0f;
+        void UpdatePose(float dt, bool dead)
+        {
+            var target = dead ? LyingOnSide : IsInBed ? LyingOnBack : Quaternion.identity;
+            float lift = dead ? sideLift : IsInBed ? backLift : 0f;
+            float k = 1f - Mathf.Exp(-poseSpeed * dt);
+            pose = Quaternion.Slerp(pose, target, k);
+            poseLift = Mathf.Lerp(poseLift, lift, k);
+        }
 
-            model.localPosition = new Vector3(0f, height, 0f);
-            model.localRotation = Quaternion.Euler(slump - lean, yaw, 0f);
-            head.localRotation = headRest * Quaternion.Euler(-headPitch, headYaw + shake, -headTilt);
+        void UpdateHalo(bool dead)
+        {
+            if (halo.gameObject.activeSelf != dead) halo.gameObject.SetActive(dead);
+            if (!dead) return;
+            // Straight above the middle of her head, whatever her pose
+            float scale = transform.lossyScale.y;
+            var center = head.TransformPoint(0f, 0.05f, 0f);
+            halo.position = center + Vector3.up * (0.1f + 0.006f * Mathf.Sin(Time.time * 2f)) * scale;
+            halo.rotation = Quaternion.Euler(0f, Time.time * 30f, 0f);
+        }
 
-            // Contact shadow: smaller and lighter as she leaves the rug
+        void UpdateShadow(bool dead)
+        {
             float lift = Mathf.Clamp01(height / (hopHeight * 2f));
-            contactShadow.transform.localScale = shadowScale * (1f - 0.3f * lift);
+            contactShadow.transform.localScale = shadowScale * (1f - 0.3f * lift) * (IsInBed || dead ? 1.2f : 1f);
             var c = shadowColor;
-            c.a *= 1f - 0.6f * lift;
-            shadowBlock.SetColor(BaseColor, c);
-            contactShadow.SetPropertyBlock(shadowBlock);
+            c.a *= (1f - 0.6f * lift) * (IsInBed ? 0f : 1f);
+            block.Clear();
+            block.SetColor(BaseColor, c);
+            contactShadow.SetPropertyBlock(block);
+        }
+
+        /// <summary>Tints every plush material toward dirt brown as cleanliness drops.</summary>
+        void UpdateDirt()
+        {
+            float dirt = Sim.State.stage == LifeStage.Alive ? Mathf.Clamp01(1f - Sim.State.cleanliness / dirtStartsAt) : 0f;
+            dirt = Mathf.Round(dirt * 20f) / 20f; // only update in steps
+            if (Mathf.Approximately(dirt, shownDirt)) return;
+            shownDirt = dirt;
+            var tint = Color.Lerp(Color.white, dirtTint, dirt);
+            for (int r = 0; r < plushRenderers.Length; r++)
+            {
+                for (int m = 0; m < plushColors[r].Length; m++)
+                {
+                    plushRenderers[r].GetPropertyBlock(block, m);
+                    block.SetColor(BaseColor, plushColors[r][m] * tint);
+                    plushRenderers[r].SetPropertyBlock(block, m);
+                }
+            }
         }
 
         void UpdateMood()

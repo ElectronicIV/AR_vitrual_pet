@@ -131,6 +131,24 @@ namespace TetoPet.Simulation
             Raise(PetEvent.Died);
         }
 
+        /// <summary>Debug: dies at once, of the given cause.</summary>
+        public void Kill(DeathCause cause, DateTime localTime)
+        {
+            if (!IsAlive) return;
+            State.health = 0f;
+            State.healthLostStarving = cause == DeathCause.Starved ? 100f : 0f;
+            State.healthLostLonely = cause == DeathCause.Lonely ? 100f : 0f;
+            State.healthLostDirty = cause == DeathCause.Dirty ? 100f : 0f;
+            Die(localTime);
+        }
+
+        /// <summary>Debug: sets every need to a value (asleep or not is kept).</summary>
+        public void SetNeeds(float value)
+        {
+            if (!IsAlive) return;
+            State.hunger = State.energy = State.fun = State.cleanliness = Mathf.Clamp(value, 0f, 100f);
+        }
+
         // ---------- player actions ----------
 
         void Interacted() => State.secondsSinceInteraction = 0f;

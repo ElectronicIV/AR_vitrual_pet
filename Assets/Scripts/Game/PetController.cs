@@ -104,5 +104,15 @@ namespace TetoPet.Game
             Sim.Advance(hours * 3600.0, DateTime.Now);
             Save();
         }
+
+        /// <summary>Debug: every need drops to a low value, to show the sad faces and the health loss.</summary>
+        public void SetNeedsLow()
+        {
+            Sim.SetNeeds(config.lowNeedThreshold - 15f);
+            Save();
+        }
+
+        /// <summary>Debug: dies at once (of hunger), to show the death screen.</summary>
+        public void Kill() => Sim.Kill(DeathCause.Starved, DateTime.Now);
     }
 }
