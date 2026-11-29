@@ -82,6 +82,14 @@ namespace TetoPet.Game
         public bool IsInBed { get; private set; }
         public Vector3 HomePosition => homePosition;
 
+        /// <summary>Middle of her body, in world space: for touches.</summary>
+        public Vector3 BodyCenter => model.TransformPoint(0f, 0.025f, 0f);
+        /// <summary>Middle of her head, in world space: for touches.</summary>
+        public Vector3 HeadCenter => head.TransformPoint(0f, 0.05f, 0f);
+        /// <summary>Her mouth, in world space: for feeding.</summary>
+        public Vector3 Mouth => head.TransformPoint(0f, 0.02f, 0.03f);
+        public bool IsVisible => model.gameObject.activeSelf;
+
         Camera arCamera;
         MaterialPropertyBlock block;
         Color shadowColor;
