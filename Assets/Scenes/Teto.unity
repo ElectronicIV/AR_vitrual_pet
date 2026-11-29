@@ -1409,7 +1409,7 @@ MonoBehaviour:
   - {fileID: 703151435}
   radius: 0.35
   minDistance: 0.5
-  maxDistance: 3
+  maxDistance: 4
   step: 0.1
 --- !u!114 &2512387470231460708
 MonoBehaviour:
@@ -1516,7 +1516,8 @@ MonoBehaviour:
   arCamera: {fileID: 2512387469332387782}
   habitat: {fileID: 1273671114}
   preview: {fileID: 703151435}
-  maxDistance: 1.5
+  habitatScale: 2
+  maxDistance: 3
   editorFloorDepth: 0.6
 --- !u!114 &2512387470231460733
 MonoBehaviour:

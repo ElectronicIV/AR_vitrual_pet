@@ -26,9 +26,10 @@ namespace TetoPet.Game
         [SerializeField] Transform preview;
 
         [Tooltip("Size of the habitat and its preview. 1 is the models' size (Teto 16 cm tall, rug 41 × 55 cm).")]
-        [SerializeField] float habitatScale = 0.75f;
-        [Tooltip("Farther surfaces are refused, to keep the habitat at a believable scale.")]
-        [SerializeField] float maxDistance = 1.5f;
+        [SerializeField] float habitatScale = 2f;
+        [Tooltip("Farther surfaces are refused, to keep the habitat at a believable scale. " +
+                 "At scale 2 the rug is floor-sized: a phone held standing is about 1.5 m from the floor.")]
+        [SerializeField] float maxDistance = 3f;
         [Tooltip("Editor without AR: height of the virtual floor below the camera.")]
         [SerializeField] float editorFloorDepth = 0.6f;
 
