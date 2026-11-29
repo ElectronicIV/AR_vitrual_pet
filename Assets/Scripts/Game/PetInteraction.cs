@@ -311,17 +311,34 @@ namespace TetoPet.Game
             glove.position = glovePosition - glove.up * Mathf.Sin(poke * Mathf.PI) * 0.02f * Scale;
         }
 
+        /// <summary>Whether a point (habitat space) is above the rug, keeping a margin from its edges.</summary>
+        bool OnRug(Vector3 local, float margin)
+        {
+            var half = rug.size * 0.5f;
+            return Mathf.Abs(local.x - rug.center.x) <= half.x - margin && Mathf.Abs(local.z - rug.center.z) <= half.z - margin
+                   && local.y > -0.05f;
+        }
+
         void OnPearLanded()
         {
+            var local = habitat.InverseTransformPoint(pear.transform.position);
+            // Lost off the rug: it vanishes, she doesn't leave the rug for it
+            if (!OnRug(local, 0f))
+            {
+                pear.PopOut();
+                return;
+            }
             if (fetching || lifecycle.Phase != LifePhase.Alive || Sim.IsAsleep || pet.IsMoving) return;
             fetching = true;
-            var local = habitat.InverseTransformPoint(pear.transform.position);
             var from = pet.transform.localPosition;
             var to = new Vector3(local.x, from.y, local.z);
             var dir = to - from;
-            // stop just in front of the pear
+            // stop just in front of the pear, never off the rug
             if (dir.magnitude > 0.06f) to -= dir.normalized * 0.05f;
             else to = from;
+            var half = rug.size * 0.5f - Vector3.one * 0.06f;
+            to.x = Mathf.Clamp(to.x, rug.center.x - half.x, rug.center.x + half.x);
+            to.z = Mathf.Clamp(to.z, rug.center.z - half.z, rug.center.z + half.z);
             pet.MoveTo(to, () =>
             {
                 pear.PopOut();

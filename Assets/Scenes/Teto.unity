@@ -5397,7 +5397,7 @@ Transform:
   m_GameObject: {fileID: 551733419}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.06, z: 0.29500002}
+  m_LocalPosition: {x: 0, y: 0.15, z: 0.29500002}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5422,7 +5422,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.49199998, y: 0.12, z: 0.04}
+  m_Size: {x: 0.49199998, y: 0.3, z: 0.04}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &618190587
 GameObject:
@@ -15925,7 +15925,7 @@ Transform:
   m_GameObject: {fileID: 1337852311}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.06, z: -0.29500002}
+  m_LocalPosition: {x: 0, y: 0.15, z: -0.29500002}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15950,7 +15950,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.49199998, y: 0.12, z: 0.04}
+  m_Size: {x: 0.49199998, y: 0.3, z: 0.04}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1400726185
 GameObject:
@@ -20334,7 +20334,7 @@ Transform:
   m_GameObject: {fileID: 1652908847}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.226, y: 0.06, z: 0}
+  m_LocalPosition: {x: -0.226, y: 0.15, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20359,7 +20359,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.04, y: 0.12, z: 0.55}
+  m_Size: {x: 0.04, y: 0.3, z: 0.55}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1739074983
 GameObject:
@@ -24974,7 +24974,7 @@ Transform:
   m_GameObject: {fileID: 2120295360}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.226, y: 0.06, z: 0}
+  m_LocalPosition: {x: 0.226, y: 0.15, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -24999,7 +24999,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.04, y: 0.12, z: 0.55}
+  m_Size: {x: 0.04, y: 0.3, z: 0.55}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &3069053945326177
 Transform:
