@@ -349,6 +349,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 398a7823d14aad77f9a3917be429bff0, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 398a7823d14aad77f9a3917be429bff0, type: 3}
       propertyPath: m_Name
       value: Rug
@@ -1013,6 +1017,7 @@ GameObject:
   - component: {fileID: 2512387469332387780}
   - component: {fileID: 2512387469332387803}
   - component: {fileID: 2512387469332387802}
+  - component: {fileID: 2512387469332387804}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1171,6 +1176,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_UseCustomMaterial: 0
   m_CustomMaterial: {fileID: 0}
+--- !u!114 &2512387469332387804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2512387469332387800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db8a3143adf60f4eeb09970154987330, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TetoPet.Game.ShadowDistanceFit
+  targets:
+  - {fileID: 1273671114}
+  - {fileID: 703151435}
+  radius: 0.35
+  minDistance: 0.5
+  maxDistance: 3
+  step: 0.1
 --- !u!114 &2512387470231460708
 MonoBehaviour:
   m_ObjectHideFlags: 0
