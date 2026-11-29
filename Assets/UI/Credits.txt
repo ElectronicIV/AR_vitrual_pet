@@ -1,0 +1,21 @@
+<b>Teto Pet</b>
+An AR virtual pet made for the Augmented Reality Engineering course, VDU.
+
+<b>3D models</b> (Sketchfab)
+Kasane Teto plush by MyAT, CC BY 4.0
+Slap Battles Glove Rig by senseiwords203, CC BY 4.0
+AMIAMI box package (size 120) by Gasto_Projecteur_Goop, CC BY 4.0
+Minecraft Bed by TNT3412, CC BY 4.0
+petate, carpet, straw carpet, Straw Rug by tlaloc, CC BY 4.0
+Baquette Bread, Sponge, Teto pear: CC0
+The rug texture was redrawn in a toon style for this game.
+
+<b>Font</b>
+M PLUS Rounded 1c by Coji Morishita and the M+ Fonts Project, SIL Open Font License 1.1
+
+<b>Sounds</b>
+Squeak, munch, snore and scrubbing: recorded sounds, edited for this game.
+Music box loops, fanfare and the other effects: synthesized for this game.
+
+<b>Kasane Teto</b>
+Kasane Teto is a character by TWINDRILL. This is a non-commercial fan project.
