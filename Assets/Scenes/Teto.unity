@@ -538,7 +538,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TetoPet.Game.ARLightEstimation
   cameraManager: {fileID: 2512387469332387780}
   intensityScale: 1
+  intensityRange: {x: 0.25, y: 1}
+  ambientScale: 1
+  maxAmbient: 0.5
   smoothing: 0.3
+  logEstimates: 1
 --- !u!1001 &1108637376
 PrefabInstance:
   m_ObjectHideFlags: 0
