@@ -58,6 +58,8 @@ namespace TetoPet.Game
         [SerializeField] float maxLeanBack = 10f;
         [Tooltip("Head tilt to the side while looking at the phone, in degrees: curious.")]
         [SerializeField] float curiousTilt = 6f;
+        [Tooltip("Closer than this to her head (before the habitat's scale), the phone surprises her.")]
+        [SerializeField] float closeDistance = 0.12f;
 
         [Header("Poses")]
         [SerializeField] float poseSpeed = 4f;
@@ -109,6 +111,8 @@ namespace TetoPet.Game
         Quaternion headRest, pose = Quaternion.identity;
         float poseLift;
         PetMood shownMood = (PetMood)(-1);
+        bool greeted;
+        float nextSurprise;
 
         Vector3 moveFrom, moveTo;
         float moveStart;
@@ -139,6 +143,7 @@ namespace TetoPet.Game
 
         void OnEnable()
         {
+
             controller.PetEventRaised += OnPetEvent;
             controller.PetReplaced += ResetView;
         }
@@ -273,6 +278,17 @@ namespace TetoPet.Game
             model.localScale = new Vector3(1f - stretch * 0.5f, 1f + stretch, 1f - stretch * 0.5f);
 
             UpdateGaze(dt, !dead && !asleep && !IsMoving);
+            if (!dead && !asleep) CheckPhoneClose();
+            // The first time she is on screen after a launch or a birth, she greets the player
+            if (!greeted && plushRenderers[0].isVisible && stage == LifeStage.Alive)
+            {
+                greeted = true;
+                if (!asleep && !face.IsReacting)
+                {
+                    face.React(EyeShape.Happy, MouthShape.Open, 1.5f);
+                    Hop(2);
+                }
+            }
             UpdatePose(dt, dead);
 
             float shakeT = Time.time - shakeStart;
@@ -365,6 +381,16 @@ namespace TetoPet.Game
             headPitch = Mathf.Lerp(headPitch, Mathf.Clamp(elevation * lookUpShare, 0f, maxLookUp), kHead);
             headTilt = Mathf.Lerp(headTilt, watching ? curiousTilt * Mathf.Clamp(headYaw / maxHeadTurn, -1f, 1f) : 0f, kHead);
             lean = Mathf.Lerp(lean, Mathf.Clamp(elevation * 0.2f, 0f, maxLeanBack), k);
+        }
+
+        /// <summary>A phone pushed right into her face surprises her.</summary>
+        void CheckPhoneClose()
+        {
+            if (arCamera == null || Time.time < nextSurprise || face.IsReacting) return;
+            if (Vector3.Distance(arCamera.transform.position, HeadCenter) > closeDistance * transform.lossyScale.y) return;
+            face.React(EyeShape.Normal, MouthShape.O, 1f);
+            Squash(0.1f);
+            nextSurprise = Time.time + 6f;
         }
 
         void UpdatePose(float dt, bool dead)
