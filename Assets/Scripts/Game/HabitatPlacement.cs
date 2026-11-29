@@ -25,6 +25,8 @@ namespace TetoPet.Game
         [Tooltip("See-through copy of the rug shown where it would be placed.")]
         [SerializeField] Transform preview;
 
+        [Tooltip("Size of the habitat and its preview. 1 is the models' size (Teto 16 cm tall, rug 41 × 55 cm).")]
+        [SerializeField] float habitatScale = 0.75f;
         [Tooltip("Farther surfaces are refused, to keep the habitat at a believable scale.")]
         [SerializeField] float maxDistance = 1.5f;
         [Tooltip("Editor without AR: height of the virtual floor below the camera.")]
@@ -40,6 +42,8 @@ namespace TetoPet.Game
         Pose targetPose;
         ARPlane targetPlane;
         ARAnchor anchor;
+
+        void Awake() => habitat.localScale = preview.localScale = Vector3.one * habitatScale;
 
         void Start() => BeginPlacement();
 
