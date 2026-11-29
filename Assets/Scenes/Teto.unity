@@ -949,9 +949,14 @@ CapsuleCollider:
   m_Height: 0.2
   m_Direction: 1
   m_Center: {x: 0, y: 0.08, z: 0}
---- !u!23 &1598534878 stripped
+--- !u!4 &1598534878 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7876023681238672744, guid: e19a9ed289377bb0499f8407173f1f6f, type: 3}
+  m_PrefabInstance: {fileID: 1598534874}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1598534879 stripped
 MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: e19a9ed289377bb0499f8407173f1f6f, type: 3}
+  m_CorrespondingSourceObject: {fileID: -4157524182732408741, guid: e19a9ed289377bb0499f8407173f1f6f, type: 3}
   m_PrefabInstance: {fileID: 1598534874}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1852730462
@@ -1074,6 +1079,7 @@ MonoBehaviour:
   controller: {fileID: 1543030484}
   face: {fileID: 2079387729}
   model: {fileID: 1598534875}
+  head: {fileID: 1598534878}
   contactShadow: {fileID: 844101140}
   breathPeriod: 3
   breathAmount: 0.015
@@ -1084,8 +1090,11 @@ MonoBehaviour:
   hopHeight: 0.03
   hopDuration: 0.35
   maxTurn: 70
+  maxHeadTurn: 35
   turnSpeed: 4
+  headTurnSpeed: 7
   maxLookUp: 12
+  curiousTilt: 6
   sleepSlump: 12
 --- !u!114 &2079387729
 MonoBehaviour:
@@ -1099,7 +1108,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a653fe2f07f7f2dcb5b94957655ddc2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TetoPet.Game.PetFace
-  body: {fileID: 1598534878}
+  body: {fileID: 1598534879}
   eyesMaterial: Teto_body
   mouthMaterial: Teto_smile
   eyes:
