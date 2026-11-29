@@ -20,6 +20,7 @@ namespace TetoPet.Game
         [SerializeField] PetInteraction interaction;
         [SerializeField] HabitatPlacement placement;
         [SerializeField] AudioManager audioManager;
+        [SerializeField] FloorGrid floorGrid;
 
         [Header("HUD")]
         [SerializeField] GameObject hud;
@@ -69,6 +70,7 @@ namespace TetoPet.Game
         [SerializeField] Button closeSettingsButton;
         [SerializeField] Slider musicSlider;
         [SerializeField] Slider sfxSlider;
+        [SerializeField] Toggle gridToggle;
         [SerializeField] TMP_Text creditsText;
         [SerializeField] TextAsset credits;
         [SerializeField] Toggle fastTimeToggle;
@@ -97,6 +99,7 @@ namespace TetoPet.Game
 
             musicSlider.onValueChanged.AddListener(v => audioManager.MusicVolume = v);
             sfxSlider.onValueChanged.AddListener(v => audioManager.SfxVolume = v);
+            gridToggle.onValueChanged.AddListener(on => { Click(); floorGrid.Visible = on; });
             fastTimeToggle.onValueChanged.AddListener(on => controller.timeScale = on ? 60f : 1f);
             skipHourButton.onClick.AddListener(() => { Click(); controller.SkipHours(1f); });
             needsLowButton.onClick.AddListener(() => { Click(); controller.SetNeedsLow(); });
@@ -110,6 +113,7 @@ namespace TetoPet.Game
         {
             musicSlider.SetValueWithoutNotify(audioManager.MusicVolume);
             sfxSlider.SetValueWithoutNotify(audioManager.SfxVolume);
+            gridToggle.SetIsOnWithoutNotify(floorGrid.Visible);
             fastTimeToggle.SetIsOnWithoutNotify(controller.timeScale > 1f);
             settingsPanel.SetActive(false);
             namingPanel.SetActive(false);
