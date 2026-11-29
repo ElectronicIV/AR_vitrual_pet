@@ -31,16 +31,20 @@ namespace TetoPet.Game
         [Header("Glove (before the habitat's scale)")]
         [Tooltip("The glove's origin is the middle of its palm, palm down, fingers forward.")]
         [SerializeField] Transform glove;
+        [Tooltip("The hand model in the glove, posed palm down.")]
+        [SerializeField] Transform gloveModel;
         [Tooltip("The tool models in the glove, in Tool order (none for the hand).")]
         [SerializeField] GameObject[] heldTools = new GameObject[4];
-        [Tooltip("Height of the palm above the rug, in Tool order: what is held hangs under it.")]
-        [SerializeField] float[] hover = { 0.02f, 0.04f, 0.035f, 0.06f };
+        [Tooltip("Tools carried on the upturned palm, in Tool order; the others are under the palm.")]
+        [SerializeField] bool[] palmUp = { false, true, false, true };
+        [Tooltip("Height of the glove above the rug, in Tool order.")]
+        [SerializeField] float[] hover = { 0.02f, 0.03f, 0.035f, 0.03f };
         [Tooltip("Gap between the palm and Teto, in Tool order: the sponge sits in between.")]
         [SerializeField] float[] surfaceGap = { 0.004f, 0f, 0.027f, 0f };
         [Tooltip("The baguette's tip in the glove's space: brought to her mouth.")]
-        [SerializeField] Vector3 baguetteTip = new Vector3(0f, -0.02f, 0.11f);
-        [Tooltip("Where the pear sits under the palm, in the glove's space.")]
-        [SerializeField] Vector3 pearHold = new Vector3(0f, -0.03f, 0.03f);
+        [SerializeField] Vector3 baguetteTip = new Vector3(0f, 0.0175f, 0.11f);
+        [Tooltip("Where the pear's base sits on the palm, in the glove's space.")]
+        [SerializeField] Vector3 pearHold = new Vector3(0f, 0.004f, 0.01f);
         [SerializeField] float followSpeed = 25f;
 
         [Header("Touch (before the habitat's scale)")]
@@ -76,6 +80,8 @@ namespace TetoPet.Game
         bool touchingPet;
         Vector3 target, lastTarget, glovePosition;
         Quaternion targetRotation = Quaternion.identity;
+        Vector3 modelPosition;
+        Quaternion modelRotation;
         float rubbed;
         float toolBackAt;
         float poke;
@@ -99,6 +105,12 @@ namespace TetoPet.Game
             pear.Landed -= OnPearLanded;
             pear.Bounced -= OnPearBounced;
             controller.PetReplaced -= OnPetReplaced;
+        }
+
+        void Awake()
+        {
+            modelPosition = gloveModel.localPosition;
+            modelRotation = gloveModel.localRotation;
         }
 
         void Start()
@@ -127,6 +139,11 @@ namespace TetoPet.Game
 
         void ShowHeldTool()
         {
+            // Palm up: the hand turned over around its fingers
+            bool up = palmUp[(int)CurrentTool];
+            gloveModel.SetLocalPositionAndRotation(
+                up ? Vector3.Scale(modelPosition, new Vector3(-1f, -1f, 1f)) : modelPosition,
+                up ? Quaternion.Euler(0f, 0f, 180f) * modelRotation : modelRotation);
             for (int i = 0; i < heldTools.Length; i++)
                 if (heldTools[i] != null) heldTools[i].SetActive(i == (int)CurrentTool && Time.time >= toolBackAt);
         }

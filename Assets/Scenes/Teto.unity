@@ -17089,23 +17089,25 @@ MonoBehaviour:
   habitat: {fileID: 1273671114}
   rug: {fileID: 880323338}
   glove: {fileID: 507451975}
+  gloveModel: {fileID: 5662309722366272450}
   heldTools:
   - {fileID: 0}
   - {fileID: 4517826464642973262}
   - {fileID: 9026192726316650787}
   - {fileID: 0}
+  palmUp: 00010001y
   hover:
   - 0.02
-  - 0.04
+  - 0.03
   - 0.035
-  - 0.06
+  - 0.03
   surfaceGap:
   - 0.004
   - 0
   - 0.027
   - 0
-  baguetteTip: {x: 0, y: -0.02, z: 0.11}
-  pearHold: {x: 0, y: -0.03, z: 0.03}
+  baguetteTip: {x: 0, y: 0.0175, z: 0.11}
+  pearHold: {x: 0, y: 0.004, z: 0.01}
   followSpeed: 25
   touchRadius: 0.025
   feedRadius: 0.06
@@ -25776,7 +25778,7 @@ Transform:
   m_GameObject: {fileID: 4517826464642973262}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: -0.5}
-  m_LocalPosition: {x: -0.0184, y: -0.0195, z: 0.04}
+  m_LocalPosition: {x: -0.0184, y: 0.0175, z: 0.04}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
