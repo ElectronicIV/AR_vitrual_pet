@@ -37,6 +37,16 @@ namespace TetoPet.Game
         [SerializeField] float stiffness = 220f;
         [SerializeField] float damping = 9f;
 
+        [Header("Touch shape")]
+        [Tooltip("Her head, as an ellipsoid in the head's space: center and half sizes.")]
+        [SerializeField] Vector3 headShapeCenter = new Vector3(0f, 0.03f, -0.003f);
+        [SerializeField] Vector3 headShapeSize = new Vector3(0.042f, 0.033f, 0.03f);
+        [Tooltip("Her body, as an ellipsoid in the model's space.")]
+        [SerializeField] Vector3 bodyShapeCenter = new Vector3(0f, 0.024f, 0f);
+        [SerializeField] Vector3 bodyShapeSize = new Vector3(0.035f, 0.024f, 0.03f);
+        [Tooltip("How far a touch on her head slides toward its top: pats land on top of her head.")]
+        [SerializeField] float headTopBias = 0.8f;
+
         [Header("Hops")]
         [SerializeField] float hopHeight = 0.03f;
         [SerializeField] float hopDuration = 0.35f;
@@ -253,6 +263,43 @@ namespace TetoPet.Game
         }
 
         public void GoHome(Action onArrived = null) => MoveTo(homePosition, onArrived);
+
+        /// <summary>
+        /// Whether a ray passes within reach (world units) of her head or body, and where it touches her: the point
+        /// on her surface (where the ray meets it, or the nearest point when it passes by) and the surface's normal.
+        /// </summary>
+        public bool Touch(Ray ray, float reach, out Vector3 contact, out Vector3 normal) =>
+            TouchPart(head, headShapeCenter, headShapeSize, headTopBias, ray, reach, out contact, out normal)
+            || TouchPart(model, bodyShapeCenter, bodyShapeSize, 0f, ray, reach, out contact, out normal);
+
+        static bool TouchPart(Transform part, Vector3 center, Vector3 size, float topBias, Ray ray, float reach,
+                              out Vector3 contact, out Vector3 normal)
+        {
+            contact = normal = Vector3.zero;
+            var origin = part.InverseTransformPoint(ray.origin) - center;
+            var dir = part.InverseTransformVector(ray.direction);
+            // Within reach: the ray meets the ellipsoid grown by the reach (scaled to a unit sphere)
+            var grown = size + Vector3.one * reach / part.lossyScale.y;
+            var o = Divide(origin, grown);
+            var d = Divide(dir, grown);
+            float t = -Vector3.Dot(o, d) / d.sqrMagnitude;
+            if (t <= 0f || (o + d * t).sqrMagnitude > 1f) return false;
+
+            // On her surface, in the space where the ellipsoid is a unit sphere
+            o = Divide(origin, size);
+            d = Divide(dir, size);
+            float a = d.sqrMagnitude, b = 2f * Vector3.Dot(o, d), c = o.sqrMagnitude - 1f;
+            float disc = b * b - 4f * a * c;
+            var u = disc >= 0f ? o + d * ((-b - Mathf.Sqrt(disc)) / (2f * a)) : (o + d * (-Vector3.Dot(o, d) / a)).normalized;
+            if (topBias > 0f)
+                u = (u + Divide(part.InverseTransformDirection(Vector3.up), size).normalized * topBias).normalized;
+
+            contact = part.TransformPoint(center + Vector3.Scale(u, size));
+            normal = part.TransformDirection(Divide(u, size)).normalized;
+            return true;
+        }
+
+        static Vector3 Divide(Vector3 v, Vector3 by) => new Vector3(v.x / by.x, v.y / by.y, v.z / by.z);
 
         void Update()
         {

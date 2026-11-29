@@ -25,18 +25,27 @@ namespace TetoPet.Game
         [SerializeField] Camera arCamera;
         [Tooltip("The rug's root: the glove moves on its plane.")]
         [SerializeField] Transform habitat;
+        [Tooltip("The rug's collider: the glove and the pear stay above it.")]
+        [SerializeField] BoxCollider rug;
 
-        [Header("Glove")]
+        [Header("Glove (before the habitat's scale)")]
+        [Tooltip("The glove's origin is the middle of its palm, palm down, fingers forward.")]
         [SerializeField] Transform glove;
         [Tooltip("The tool models in the glove, in Tool order (none for the hand).")]
         [SerializeField] GameObject[] heldTools = new GameObject[4];
-        [Tooltip("Height of the glove above what it touches, before the habitat's scale.")]
-        [SerializeField] float hover = 0.02f;
+        [Tooltip("Height of the palm above the rug, in Tool order: what is held hangs under it.")]
+        [SerializeField] float[] hover = { 0.02f, 0.04f, 0.035f, 0.06f };
+        [Tooltip("Gap between the palm and Teto, in Tool order: the sponge sits in between.")]
+        [SerializeField] float[] surfaceGap = { 0.004f, 0f, 0.027f, 0f };
+        [Tooltip("The baguette's tip in the glove's space: brought to her mouth.")]
+        [SerializeField] Vector3 baguetteTip = new Vector3(0f, -0.02f, 0.11f);
+        [Tooltip("Where the pear sits under the palm, in the glove's space.")]
+        [SerializeField] Vector3 pearHold = new Vector3(0f, -0.03f, 0.03f);
         [SerializeField] float followSpeed = 25f;
 
         [Header("Touch (before the habitat's scale)")]
-        [Tooltip("A finger ray passing this close to Teto's body or head touches her.")]
-        [SerializeField] float touchRadius = 0.07f;
+        [Tooltip("A finger ray passing this close to Teto's surface touches her.")]
+        [SerializeField] float touchRadius = 0.025f;
         [SerializeField] float feedRadius = 0.06f;
         [SerializeField] float crumbRadius = 0.035f;
         [Tooltip("Sponge distance on Teto for one scrub stroke.")]
@@ -65,7 +74,8 @@ namespace TetoPet.Game
 
         bool pressing;
         bool touchingPet;
-        Vector3 target, lastTarget;
+        Vector3 target, lastTarget, glovePosition;
+        Quaternion targetRotation = Quaternion.identity;
         float rubbed;
         float toolBackAt;
         float poke;
@@ -144,29 +154,52 @@ namespace TetoPet.Game
             pet.LookTarget = pressing ? glove : null;
         }
 
-        /// <summary>Where the finger points: on Teto when it passes near her, else on the rug's plane.</summary>
+        /// <summary>
+        /// Where the glove goes and how it is turned. On Teto (when the finger passes near her), the palm lies on her
+        /// surface with the fingers pointing away, or the baguette's tip goes to her mouth. Elsewhere the glove
+        /// hovers over the rug, palm down, fingers pointing away from the phone.
+        /// </summary>
         void FindTarget(Vector2 screen)
         {
             var ray = arCamera.ScreenPointToRay(screen);
-            touchingPet = false;
-            if (pet.IsVisible && lifecycle.Phase == LifePhase.Alive)
+            var up = habitat.up;
+            var contact = Vector3.zero;
+            var normal = Vector3.up;
+            touchingPet = CurrentTool != Tool.Pear && pet.IsVisible && lifecycle.Phase == LifePhase.Alive
+                          && pet.Touch(ray, touchRadius * Scale, out contact, out normal);
+            if (touchingPet)
             {
-                float radius = touchRadius * Scale;
-                foreach (var center in new[] { pet.HeadCenter, pet.BodyCenter })
+                if (CurrentTool == Tool.Baguette)
                 {
-                    float along = Vector3.Dot(center - ray.origin, ray.direction);
-                    var closest = ray.GetPoint(along);
-                    if (along > 0f && (closest - center).sqrMagnitude < radius * radius)
-                    {
-                        touchingPet = true;
-                        // in front of her, toward the camera
-                        target = center - ray.direction * radius * 0.5f;
-                        return;
-                    }
+                    var toMouth = Vector3.ProjectOnPlane(pet.Mouth - arCamera.transform.position, up);
+                    targetRotation = Quaternion.LookRotation(toMouth.sqrMagnitude > 1e-6f ? toMouth : -normal, up);
+                    target = pet.Mouth - targetRotation * baguetteTip * Scale;
                 }
+                else
+                {
+                    var fingers = Vector3.ProjectOnPlane(Away(contact), normal);
+                    targetRotation = Quaternion.LookRotation(fingers.sqrMagnitude > 1e-6f ? fingers : up, normal);
+                    target = contact + normal * surfaceGap[(int)CurrentTool] * Scale;
+                }
+                return;
             }
-            var plane = new Plane(habitat.up, habitat.position);
-            if (plane.Raycast(ray, out float d)) target = ray.GetPoint(d) + habitat.up * hover * Scale;
+            var plane = new Plane(up, habitat.position);
+            if (!plane.Raycast(ray, out float d)) return;
+            // stay above the rug
+            var local = habitat.InverseTransformPoint(ray.GetPoint(d));
+            var half = rug.size * 0.5f - Vector3.one * 0.02f;
+            local.x = Mathf.Clamp(local.x, rug.center.x - half.x, rug.center.x + half.x);
+            local.z = Mathf.Clamp(local.z, rug.center.z - half.z, rug.center.z + half.z);
+            local.y = hover[(int)CurrentTool];
+            target = habitat.TransformPoint(local);
+            targetRotation = Quaternion.LookRotation(Away(target), up);
+        }
+
+        /// <summary>Along the rug, from the phone toward a point.</summary>
+        Vector3 Away(Vector3 point)
+        {
+            var away = Vector3.ProjectOnPlane(point - arCamera.transform.position, habitat.up);
+            return away.sqrMagnitude > 1e-6f ? away : Vector3.ProjectOnPlane(arCamera.transform.up, habitat.up);
         }
 
         void BeginTouch()
@@ -174,7 +207,8 @@ namespace TetoPet.Game
             trail.Clear();
             rubbed = 0f;
             lastTarget = target;
-            glove.position = target;
+            glovePosition = target;
+            glove.SetPositionAndRotation(target, targetRotation);
 
             if (lifecycle.Phase == LifePhase.Unborn)
             {
@@ -211,7 +245,7 @@ namespace TetoPet.Game
             switch (CurrentTool)
             {
                 case Tool.Baguette:
-                    if (now >= toolBackAt && Vector3.Distance(glove.position, pet.Mouth) < feedRadius * Scale)
+                    if (now >= toolBackAt && Vector3.Distance(glove.TransformPoint(baguetteTip), pet.Mouth) < feedRadius * Scale)
                     {
                         bool ate = Sim.Feed();
                         toolBackAt = now + (ate ? 1.2f : 1f);
@@ -231,7 +265,9 @@ namespace TetoPet.Game
                     }
                     else
                     {
-                        var crumb = crumbs.Nearest(glove.position, crumbRadius * Scale);
+                        // under the sponge, on the rug
+                        var under = glove.position - habitat.up * hover[(int)Tool.Sponge] * Scale;
+                        var crumb = crumbs.Nearest(under, crumbRadius * Scale);
                         if (crumb != null && Sim.CleanCrumb())
                         {
                             CrumbWiped?.Invoke(crumb.position);
@@ -258,7 +294,7 @@ namespace TetoPet.Game
             pear.Throw(velocity + habitat.up * (0.4f + 0.3f * velocity.magnitude / Scale) * Scale);
         }
 
-        Vector3 PearHoldPoint => glove.position - habitat.up * 0.01f * Scale + glove.forward * 0.03f * Scale;
+        Vector3 PearHoldPoint => glove.TransformPoint(pearHold);
 
         void UpdateGlove()
         {
@@ -266,13 +302,12 @@ namespace TetoPet.Game
             if (glove.gameObject.activeSelf != show) glove.gameObject.SetActive(show);
             if (!show) return;
 
+            float k = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
+            glovePosition = Vector3.Lerp(glovePosition, target, k);
+            glove.rotation = Quaternion.Slerp(glove.rotation, targetRotation, k);
+            // a tap pokes toward the palm
             poke = Mathf.MoveTowards(poke, 0f, Time.deltaTime * 5f);
-            var dip = -habitat.up * Mathf.Sin(poke * Mathf.PI) * 0.02f * Scale;
-            glove.position = Vector3.Lerp(glove.position, target, 1f - Mathf.Exp(-followSpeed * Time.deltaTime)) + dip;
-
-            // Fingers point away from the camera, palm down
-            var away = Vector3.ProjectOnPlane(glove.position - arCamera.transform.position, habitat.up);
-            if (away.sqrMagnitude > 1e-6f) glove.rotation = Quaternion.LookRotation(away, habitat.up);
+            glove.position = glovePosition - glove.up * Mathf.Sin(poke * Mathf.PI) * 0.02f * Scale;
         }
 
         void OnPearLanded()

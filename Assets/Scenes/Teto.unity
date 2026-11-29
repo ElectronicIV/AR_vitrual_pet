@@ -17087,15 +17087,27 @@ MonoBehaviour:
   pear: {fileID: 8691904522685190541}
   arCamera: {fileID: 2512387469332387782}
   habitat: {fileID: 1273671114}
+  rug: {fileID: 880323338}
   glove: {fileID: 507451975}
   heldTools:
   - {fileID: 0}
   - {fileID: 4517826464642973262}
   - {fileID: 9026192726316650787}
   - {fileID: 0}
-  hover: 0.02
+  hover:
+  - 0.02
+  - 0.04
+  - 0.035
+  - 0.06
+  surfaceGap:
+  - 0.004
+  - 0
+  - 0.027
+  - 0
+  baguetteTip: {x: 0, y: -0.02, z: 0.11}
+  pearHold: {x: 0, y: -0.03, z: 0.03}
   followSpeed: 25
-  touchRadius: 0.07
+  touchRadius: 0.025
   feedRadius: 0.06
   crumbRadius: 0.035
   strokeLength: 0.05
@@ -24552,6 +24564,11 @@ MonoBehaviour:
   sleepBreathAmount: 0.03
   stiffness: 220
   damping: 9
+  headShapeCenter: {x: 0, y: 0.03, z: -0.003}
+  headShapeSize: {x: 0.042, y: 0.033, z: 0.03}
+  bodyShapeCenter: {x: 0, y: 0.024, z: 0}
+  bodyShapeSize: {x: 0.035, y: 0.024, z: 0.03}
+  headTopBias: 0.8
   hopHeight: 0.03
   hopDuration: 0.35
   hopStep: 0.06
@@ -24563,6 +24580,7 @@ MonoBehaviour:
   lookUpShare: 0.7
   maxLeanBack: 10
   curiousTilt: 6
+  closeDistance: 0.12
   poseSpeed: 4
   sideLift: 0.05
   backLift: 0.03
@@ -25757,8 +25775,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4517826464642973262}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.57357645, z: 0, w: 0.81915206}
-  m_LocalPosition: {x: 0, y: -0.012, z: 0.03}
+  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: -0.5}
+  m_LocalPosition: {x: -0.0184, y: -0.0195, z: 0.04}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25973,8 +25991,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5034813404461775224}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.7071068, y: -0.7071068, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0.01, z: -0.03}
+  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
+  m_LocalPosition: {x: 0, y: 0.004, z: -0.04}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26240,8 +26258,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9026192726316650787}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: -0.02, z: 0.015}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0.7071068, w: 0}
+  m_LocalPosition: {x: 0, y: -0.0165, z: -0.035}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
