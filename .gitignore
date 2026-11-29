@@ -120,3 +120,6 @@ InitTestScene*.unity*
 
 # Local player builds
 /Builds/
+
+# Intermediate renders for Tools/generate_ui.py
+/Tools/Unity/IconRenders/
