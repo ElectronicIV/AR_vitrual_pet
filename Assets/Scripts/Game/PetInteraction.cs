@@ -151,7 +151,8 @@ namespace TetoPet.Game
             if (ended) EndTouch();
 
             UpdateGlove();
-            pet.LookTarget = pressing ? glove : null;
+            // She watches the glove coming, and looks back at the player once it touches her
+            pet.LookTarget = pressing && !touchingPet ? glove : null;
         }
 
         /// <summary>

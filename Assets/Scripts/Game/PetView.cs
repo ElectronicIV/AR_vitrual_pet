@@ -35,7 +35,8 @@ namespace TetoPet.Game
 
         [Header("Squash spring")]
         [SerializeField] float stiffness = 220f;
-        [SerializeField] float damping = 9f;
+        [Tooltip("About 18 settles after one wobble; lower values jiggle longer.")]
+        [SerializeField] float damping = 18f;
 
         [Header("Touch shape")]
         [Tooltip("Her head, as an ellipsoid in the head's space: center and half sizes.")]
@@ -197,7 +198,7 @@ namespace TetoPet.Game
                     break;
                 case PetEvent.Petted:
                     face.React(Sim.IsAsleep ? EyeShape.Closed : EyeShape.Happy, MouthShape.Cat, 1.5f);
-                    Squash(-0.12f);
+                    Squash(-0.07f);
                     break;
                 case PetEvent.Ate:
                     face.React(EyeShape.Happy, MouthShape.Chew, 1.3f, MouthShape.Open);
@@ -227,8 +228,8 @@ namespace TetoPet.Game
                     Hop(2);
                     break;
                 case PetEvent.Scrubbed:
+                    // no squash: strokes come fast and would make her jiggle
                     face.React(EyeShape.Closed, MouthShape.Smile, 1f);
-                    Squash(-0.04f);
                     break;
                 case PetEvent.Died:
                     face.StopReaction();

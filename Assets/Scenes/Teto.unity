@@ -24563,7 +24563,7 @@ MonoBehaviour:
   sleepBreathPeriod: 4.5
   sleepBreathAmount: 0.03
   stiffness: 220
-  damping: 9
+  damping: 18
   headShapeCenter: {x: 0, y: 0.03, z: -0.003}
   headShapeSize: {x: 0.042, y: 0.033, z: 0.03}
   bodyShapeCenter: {x: 0, y: 0.024, z: 0}
