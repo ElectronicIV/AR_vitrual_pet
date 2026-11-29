@@ -542,7 +542,7 @@ MonoBehaviour:
   ambientScale: 1
   maxAmbient: 0.5
   smoothing: 0.3
-  logEstimates: 1
+  logEstimates: 0
 --- !u!1001 &1108637376
 PrefabInstance:
   m_ObjectHideFlags: 0
